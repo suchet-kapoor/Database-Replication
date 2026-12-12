@@ -38,8 +38,8 @@ mysqldump_cmd() {
 }
 
 wait_ready() {
-  local container="$1" i
-  for i in $(seq 1 60); do
+  local container="$1"
+  for _ in $(seq 1 60); do
     if mysql_cmd "$container" -e "SELECT 1" >/dev/null 2>&1; then
       return 0
     fi
