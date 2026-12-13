@@ -2,8 +2,9 @@
 
 DBPilot is a MySQL high-availability project focused on GTID replication,
 failure detection, manual failover, replica promotion, and database recovery.
-The infrastructure is built with Docker Compose and MySQL 8.4. A Java / Spring
-Boot management layer is the next development phase.
+The infrastructure is built with Docker Compose and MySQL 8.4. The management
+layer is a Spring Boot 4 application (Java 25) that is currently an initialized
+skeleton.
 
 ## Current Topology
 
@@ -28,6 +29,12 @@ environment; a fresh stack gets different UUIDs.
 .
 ├── docker-compose.yml          # primary + two replicas, healthchecks, env-based secrets
 ├── .env.example                # copy to .env; never commit .env
+├── pom.xml                     # Spring Boot manager (Java 25)
+├── mvnw, mvnw.cmd, .mvn/       # Maven wrapper
+├── src/
+│   ├── main/java/com/dbpilot/manager/          # application code
+│   ├── main/resources/application.properties   # env-driven MySQL connection
+│   └── test/                                   # tests use in-memory H2
 ├── docs/
 │   ├── architecture.md
 │   ├── replication-setup.md
@@ -66,6 +73,26 @@ Both replicas should report `Replica_IO_Running: Yes`,
 > Note: `init-replication.sh` reseeds the replicas and resets their replication
 > metadata. It is meant for bootstrapping, not for a live cluster.
 
+## DBPilot Manager (Spring Boot)
+
+Prerequisites: JDK 25. The Maven wrapper downloads Maven on first use.
+
+```bash
+./mvnw verify          # compile, test, package (Windows: .\mvnw.cmd verify)
+./mvnw spring-boot:run # requires the MySQL stack and DB env vars below
+```
+
+The application reads its connection settings from environment variables:
+
+| Variable             | Default                                          | Purpose      |
+| -------------------- | ------------------------------------------------ | ------------ |
+| `DBPILOT_DB_URL`     | `jdbc:mysql://localhost:3307/replication_test`   | JDBC URL     |
+| `DBPILOT_DB_USER`    | `root`                                           | Database user |
+| `DBPILOT_DB_PASSWORD`| empty                                            | Database password |
+
+Package root: `com.dbpilot.manager`. Tests use an in-memory H2 database, so the
+build does not require a running MySQL instance.
+
 ## Manual Failover in One Paragraph
 
 Only one node may be writable at a time. Demote first, then promote: set
@@ -82,11 +109,12 @@ and [docs/recovery-experiments.md](docs/recovery-experiments.md).
 `.github/workflows/ci.yml` runs on every pull request and on `main`:
 
 1. **validate** — renders the Compose file and runs ShellCheck on `scripts/`.
-2. **replication-smoke** — starts the stack, bootstraps replication, and runs
+2. **java-build** — builds and tests the Spring Boot manager with JDK 25.
+3. **replication-smoke** — starts the stack, bootstraps replication, and runs
    the smoke test against real MySQL containers.
 
-Merges to `main` are expected to go through a pull request with both checks
-green and branch protection enabled.
+Merges to `main` are expected to go through a pull request with all checks green
+and branch protection enabled.
 
 ## Security
 
@@ -98,7 +126,7 @@ green and branch protection enabled.
 
 ## Roadmap
 
-1. Java / Spring Boot DBPilot Manager.
+1. Extend the Spring Boot manager skeleton into the DBPilot Manager.
 2. Database health monitoring and metrics APIs.
 3. Primary failure detection.
 4. Replica selection using GTID state.

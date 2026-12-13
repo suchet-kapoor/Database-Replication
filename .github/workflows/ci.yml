@@ -30,6 +30,24 @@ jobs:
       - name: ShellCheck scripts
         run: shellcheck scripts/*.sh
 
+  java-build:
+    name: java-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Set up JDK 25
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+
+      - name: Build and test
+        run: ./mvnw -B verify
+
   replication-smoke:
     name: replication-smoke
     runs-on: ubuntu-latest
