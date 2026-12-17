@@ -33,4 +33,13 @@ public class NodeHealthController {
                 "replica2", connectionService.checkConnection(replica2Url)
         );
     }
+
+    @GetMapping("/api/nodes")
+    public Map<String,Object> getNodes() {
+        return Map.of(
+                "primary" , connectionService.getNodeInfo(primaryUrl),
+                "replica1" , connectionService.getNodeInfo(replica1Url),
+                "replica2", connectionService.getNodeInfo(replica2Url)
+        );
+    }
 }
