@@ -1,4 +1,4 @@
-package com.dbpilot.manager;
+package com.dbpilot.dbpilot_manager;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

@@ -1,4 +1,4 @@
-package com.dbpilot.manager;
+package com.dbpilot.dbpilot_manager;
 
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
