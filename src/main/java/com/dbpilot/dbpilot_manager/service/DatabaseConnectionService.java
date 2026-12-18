@@ -54,4 +54,47 @@ public class DatabaseConnectionService {
             return Map.of("error", e.getMessage());
         }
     }
+
+    public Map<String, Object> getReplicationStatus(String url) {
+
+        try (Connection connection =
+                     DriverManager.getConnection(url, username, password);
+             var statement = connection.createStatement();
+             var result = statement.executeQuery("SHOW REPLICA STATUS")) {
+
+            if (!result.next()) {
+                return Map.of("isReplica", false);
+            }
+
+            Map<String, Object> status = new HashMap<>();
+
+            status.put("isReplica", true);
+            status.put("sourceHost", result.getString("Source_Host"));
+            status.put("ioRunning", result.getString("Replica_IO_Running"));
+            status.put("sqlRunning", result.getString("Replica_SQL_Running"));
+            status.put("secondsBehindSource", result.getObject("Seconds_Behind_Source"));
+            return status;
+        } catch (Exception e) {
+            return Map.of("error", e.getMessage());
+        }
+    }
+
+    public boolean isWritable(String url) {
+
+        try (Connection connection =
+                     DriverManager.getConnection(url, username, password);
+             var statement = connection.createStatement();
+             var result = statement.executeQuery(
+                     "SELECT @@global.read_only, @@global.super_read_only")) {
+
+            if (result.next()) {
+                return !result.getBoolean(1) && !result.getBoolean(2);
+            }
+
+            return false;
+
+        } catch (Exception e) {
+            return false;
+        }
+    }
 }

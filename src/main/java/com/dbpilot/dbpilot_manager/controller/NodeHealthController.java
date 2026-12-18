@@ -6,6 +6,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Map;
 
 @RestController
@@ -40,6 +41,39 @@ public class NodeHealthController {
                 "primary" , connectionService.getNodeInfo(primaryUrl),
                 "replica1" , connectionService.getNodeInfo(replica1Url),
                 "replica2", connectionService.getNodeInfo(replica2Url)
+        );
+    }
+
+    @GetMapping("api/status")
+    public Map<String,Object> getStatus() {
+        return Map.of(
+                "primary" , connectionService.getReplicationStatus(primaryUrl),
+                "replica1" , connectionService.getReplicationStatus(replica1Url),
+                "replica2", connectionService.getReplicationStatus(replica2Url)
+        );
+    }
+
+    @GetMapping("/api/primary")
+    public Map<String, Object> detectPrimary() {
+
+        Map<String, Object> nodes = Map.of(
+                "mysql-primary", connectionService.isWritable(primaryUrl),
+                "mysql-replica1", connectionService.isWritable(replica1Url),
+                "mysql-replica2", connectionService.isWritable(replica2Url)
+        );
+
+        List<String> writableNodes = nodes.entrySet()
+                .stream()
+                .filter(entry -> Boolean.TRUE.equals(entry.getValue()))
+                .map(Map.Entry::getKey)
+                .toList();
+
+        return Map.of(
+                "writableNodes", writableNodes,
+                "primaryCount", writableNodes.size(),
+                "status", writableNodes.size() == 1
+                        ? "SINGLE_PRIMARY"
+                        : "CHECK_REQUIRED"
         );
     }
 }
