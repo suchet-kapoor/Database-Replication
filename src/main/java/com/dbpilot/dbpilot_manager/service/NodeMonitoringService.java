@@ -15,7 +15,8 @@ import java.util.concurrent.ConcurrentHashMap;
 public class NodeMonitoringService {
 
     private final DatabaseConnectionService databaseConnectionService;
-    public NodeMonitoringService(DatabaseConnectionService databaseConnectionService){
+
+    public NodeMonitoringService(DatabaseConnectionService databaseConnectionService) {
         this.databaseConnectionService = databaseConnectionService;
     }
 
@@ -33,7 +34,7 @@ public class NodeMonitoringService {
     private String replica2Url;
 
     @Scheduled(fixedDelay = 5000)
-    public void moniterNodes(){
+    public void moniterNodes() {
         boolean primary = databaseConnectionService.checkConnection(primaryUrl);
         boolean replica1 = databaseConnectionService.checkConnection(replica1Url);
         boolean replica2 = databaseConnectionService.checkConnection(replica2Url);
@@ -50,18 +51,9 @@ public class NodeMonitoringService {
         log.info("DBPilot node health updated.");
 
     }
+
     public Map<String, NodeHealthStatus> getNodeStatuses() {
         return nodeStatuses;
     }
-
-    private final Map<String, NodeHealthStatus> nodeStatuses =
-            new ConcurrentHashMap<>();
-            boolean primary = databaseConnectionService.checkConnection(primaryUrl);
-            boolean replica1 = databaseConnectionService.checkConnection(replica1Url);
-            boolean replica2 = databaseConnectionService.checkConnection(replica2Url);
-            log.info(
-                    "DBPilot Health | Primary: {}, Replica1: {}, Replica2: {}",
-                    primary, replica1, replica2
-            );
+    private final Map<String, NodeHealthStatus> nodeStatuses = new ConcurrentHashMap<>();
     }
-}
