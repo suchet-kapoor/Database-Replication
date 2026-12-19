@@ -76,4 +76,13 @@ public class NodeHealthController {
                         : "CHECK_REQUIRED"
         );
     }
+    @GetMapping("/api/gtid")
+    public Map<String, Object> getGtidStatus() {
+
+        return Map.of(
+                "primary", connectionService.getGtidInfo(primaryUrl),
+                "replica1", connectionService.getGtidInfo(replica1Url),
+                "replica2", connectionService.getGtidInfo(replica2Url)
+        );
+    }
 }

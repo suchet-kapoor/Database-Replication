@@ -78,7 +78,7 @@ public class DatabaseConnectionService {
             return Map.of("error", e.getMessage());
         }
     }
-
+    //WE GET TO KNOW WHICH ONE IS PRIMARY dB CURRENTY FROM HERE.
     public boolean isWritable(String url) {
 
         try (Connection connection =
@@ -95,6 +95,29 @@ public class DatabaseConnectionService {
 
         } catch (Exception e) {
             return false;
+        }
+    }
+
+    public Map<String, Object> getGtidInfo(String url) {
+
+        try (Connection connection =
+                     DriverManager.getConnection(url, username, password);
+             var statement = connection.createStatement();
+             var result = statement.executeQuery(
+                     "SELECT @@GLOBAL.gtid_executed AS executed, " +
+                             "@@GLOBAL.gtid_purged AS purged")) {
+
+            if (result.next()) {
+                return Map.of(
+                        "executedGtidSet", result.getString("executed"),
+                        "purgedGtidSet", result.getString("purged")
+                );
+            }
+
+            return Map.of("error", "GTID information unavailable");
+
+        } catch (Exception e) {
+            return Map.of("error", e.getMessage());
         }
     }
 }
