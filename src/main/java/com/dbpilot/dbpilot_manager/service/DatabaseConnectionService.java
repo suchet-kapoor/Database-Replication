@@ -120,5 +120,5 @@ public class DatabaseConnectionService {
             return Map.of("error", e.getMessage());
         }
     }
-}
+
 }

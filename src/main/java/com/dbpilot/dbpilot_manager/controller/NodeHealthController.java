@@ -85,5 +85,5 @@ public class NodeHealthController {
                 "replica2", connectionService.getGtidInfo(replica2Url)
         );
     }
-}
+
 }
