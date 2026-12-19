@@ -56,4 +56,12 @@ public class NodeMonitoringService {
 
     private final Map<String, NodeHealthStatus> nodeStatuses =
             new ConcurrentHashMap<>();
+            boolean primary = databaseConnectionService.checkConnection(primaryUrl);
+            boolean replica1 = databaseConnectionService.checkConnection(replica1Url);
+            boolean replica2 = databaseConnectionService.checkConnection(replica2Url);
+            log.info(
+                    "DBPilot Health | Primary: {}, Replica1: {}, Replica2: {}",
+                    primary, replica1, replica2
+            );
+    }
 }
