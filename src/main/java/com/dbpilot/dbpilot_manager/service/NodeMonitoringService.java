@@ -19,6 +19,7 @@ public class NodeMonitoringService {
         this.databaseConnectionService = databaseConnectionService;
     }
 
+
     private static final Logger log =
             LoggerFactory.getLogger(NodeMonitoringService.class);
 
@@ -47,6 +48,10 @@ public class NodeMonitoringService {
                 new NodeHealthStatus("replica2", replica2));
 
         log.info("DBPilot node health updated.");
+
+    }
+    public Map<String, NodeHealthStatus> getNodeStatuses() {
+        return nodeStatuses;
     }
 
     private final Map<String, NodeHealthStatus> nodeStatuses =

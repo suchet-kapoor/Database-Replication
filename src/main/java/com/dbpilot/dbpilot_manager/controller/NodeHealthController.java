@@ -1,7 +1,9 @@
 package com.dbpilot.dbpilot_manager.controller;
 
 
+import com.dbpilot.dbpilot_manager.model.NodeHealthStatus;
 import com.dbpilot.dbpilot_manager.service.DatabaseConnectionService;
+import com.dbpilot.dbpilot_manager.service.NodeMonitoringService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -12,6 +14,7 @@ import java.util.Map;
 @RestController
 public class NodeHealthController {
     private final DatabaseConnectionService connectionService;
+    private final  NodeMonitoringService monitoringService;
 
     @Value("${dbpilot.nodes.primary.url}")
     private String primaryUrl;
@@ -22,8 +25,14 @@ public class NodeHealthController {
     @Value("${dbpilot.nodes.replica2.url}")
     private String replica2Url;
 
-    public NodeHealthController(DatabaseConnectionService connectionService) {
+    public NodeHealthController(DatabaseConnectionService connectionService, NodeMonitoringService monitoringService) {
         this.connectionService = connectionService;
+        this.monitoringService = monitoringService;
+    }
+
+    @GetMapping("/monitoring")
+    public Map<String, NodeHealthStatus> getMonitoringStatus() {
+        return monitoringService.getNodeStatuses();
     }
 
     @GetMapping("/api/health")
