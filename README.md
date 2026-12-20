@@ -6,6 +6,17 @@ The infrastructure is built with Docker Compose and MySQL 8.4. The management
 layer is a Spring Boot 4 application (Java 25) that is currently an initialized
 skeleton.
 
+## Completed
+- Spring Boot setup and database connectivity.
+- Node health and replication APIs.
+- GTID information endpoints.
+- Scheduled monitoring every five seconds.
+- In-memory health status tracking.
+- Monitoring summary endpoint.
+
+  ## Inprogress
+  Replication Logic 
+
 ## Current Topology
 
 The baseline in this repository is a single-writer topology: one primary and
