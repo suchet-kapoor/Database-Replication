@@ -15,7 +15,6 @@ import java.util.concurrent.ConcurrentHashMap;
 public class NodeMonitoringService {
 
     private final DatabaseConnectionService databaseConnectionService;
-    private final Map<String, NodeHealthStatus> nodeStatuses = new ConcurrentHashMap<>();
 
     public NodeMonitoringService(DatabaseConnectionService databaseConnectionService) {
         this.databaseConnectionService = databaseConnectionService;
@@ -63,4 +62,14 @@ public class NodeMonitoringService {
     public Map<String, NodeHealthStatus> getNodeStatuses() {
         return nodeStatuses;
     }
-}
+    private final Map<String, NodeHealthStatus> nodeStatuses = new ConcurrentHashMap<>();
+    }
+
+
+    }
+
+    public Map<String, NodeHealthStatus> getNodeStatuses() {
+        return nodeStatuses;
+    }
+    private final Map<String, NodeHealthStatus> nodeStatuses = new ConcurrentHashMap<>();
+    }
