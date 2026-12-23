@@ -24,4 +24,5 @@ public class NodeHealthStatus {
     public LocalDateTime getLastChecked() {
         return lastChecked;
     }
+
 }

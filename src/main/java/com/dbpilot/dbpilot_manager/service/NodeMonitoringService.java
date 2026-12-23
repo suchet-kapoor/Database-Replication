@@ -52,8 +52,17 @@ public class NodeMonitoringService {
 
     }
 
+    public long getHealthyNodeCount() {
+        return nodeStatuses.values()
+                .stream()
+                .filter(NodeHealthStatus::isConnected)
+                .count();
+    }
+
     public Map<String, NodeHealthStatus> getNodeStatuses() {
         return nodeStatuses;
     }
     private final Map<String, NodeHealthStatus> nodeStatuses = new ConcurrentHashMap<>();
     }
+
+
