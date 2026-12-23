@@ -1,6 +1,7 @@
 package com.dbpilot.dbpilot_manager.service;
 
 
+import com.dbpilot.dbpilot_manager.model.ReplicaCandidate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
@@ -119,6 +120,36 @@ public class DatabaseConnectionService {
         } catch (Exception e) {
             return Map.of("error", e.getMessage());
         }
+    }
+
+
+    public ReplicaCandidate getReplicaCandidate(
+            String nodeName, String url) {
+
+        boolean connected = checkConnection(url);
+
+        Map<String, Object> replication =
+                getReplicationStatus(url);
+
+        Map<String, Object> gtid =
+                getGtidInfo(url);
+
+        boolean ioRunning =
+                Boolean.TRUE.equals(replication.get("ioRunning"));
+
+        boolean sqlRunning =
+                Boolean.TRUE.equals(replication.get("sqlRunning"));
+
+        String executedGtidSet =
+                (String) gtid.get("executedGtidSet");
+
+        return new ReplicaCandidate(
+                nodeName,
+                connected,
+                ioRunning,
+                sqlRunning,
+                executedGtidSet
+        );
     }
 
 }

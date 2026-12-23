@@ -15,6 +15,7 @@ import java.util.concurrent.ConcurrentHashMap;
 public class NodeMonitoringService {
 
     private final DatabaseConnectionService databaseConnectionService;
+    private final Map<String, NodeHealthStatus> nodeStatuses = new ConcurrentHashMap<>();
 
     public NodeMonitoringService(DatabaseConnectionService databaseConnectionService) {
         this.databaseConnectionService = databaseConnectionService;
@@ -52,8 +53,14 @@ public class NodeMonitoringService {
 
     }
 
+    public long getHealthyNodeCount() {
+        return nodeStatuses.values()
+                .stream()
+                .filter(NodeHealthStatus::isConnected)
+                .count();
+    }
+
     public Map<String, NodeHealthStatus> getNodeStatuses() {
         return nodeStatuses;
     }
-    private final Map<String, NodeHealthStatus> nodeStatuses = new ConcurrentHashMap<>();
-    }
+}

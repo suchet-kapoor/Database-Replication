@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,6 +34,19 @@ public class NodeHealthController {
     @GetMapping("/monitoring")
     public Map<String, NodeHealthStatus> getMonitoringStatus() {
         return monitoringService.getNodeStatuses();
+    }
+
+    @GetMapping("/monitoring/summary")
+    public Map<String, Object> getMonitoringSummary() {
+
+        Map<String, Object> summary = new HashMap<>();
+
+        summary.put("healthyNodes",
+                monitoringService.getHealthyNodeCount());
+
+        summary.put("totalNodes", 3);
+
+        return summary;
     }
 
     @GetMapping("/api/health")
