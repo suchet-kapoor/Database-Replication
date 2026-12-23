@@ -66,3 +66,10 @@ public class NodeMonitoringService {
     }
 
 
+    }
+
+    public Map<String, NodeHealthStatus> getNodeStatuses() {
+        return nodeStatuses;
+    }
+    private final Map<String, NodeHealthStatus> nodeStatuses = new ConcurrentHashMap<>();
+    }
