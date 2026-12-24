@@ -7,6 +7,7 @@ import com.dbpilot.dbpilot_manager.service.NodeMonitoringService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RestController;
+import com.dbpilot.dbpilot_manager.decision.ReplicaSelectionService;
 
 import java.util.HashMap;
 import java.util.List;
@@ -26,9 +27,12 @@ public class NodeHealthController {
     @Value("${dbpilot.nodes.replica2.url}")
     private String replica2Url;
 
+    private ReplicaSelectionService replicaSelectionService;
+
     public NodeHealthController(DatabaseConnectionService connectionService, NodeMonitoringService monitoringService) {
         this.connectionService = connectionService;
         this.monitoringService = monitoringService;
+        this.replicaSelectionService = replicaSelectionService;
     }
 
     @GetMapping("/monitoring")
