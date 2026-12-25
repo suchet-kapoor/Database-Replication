@@ -25,11 +25,6 @@ public class ReplicaSelectionService {
         this.connectionService = connectionService;
     }
 
-    public boolean isBasicCandidate(ReplicaCandidate candidate) {
-
-        return candidate.isConnected()
-                && candidate.isSqlRunning();
-    }
     public List<ReplicaCandidate> getEligibleCandidates(
             List<ReplicaCandidate> candidates) {
 
@@ -61,5 +56,23 @@ public class ReplicaSelectionService {
         List<ReplicaCandidate> candidates = collectCandidates();
 
         return getEligibleCandidates(candidates);
+    }
+
+    public boolean hasCompleteGtidHistory(ReplicaCandidate candidate, ReplicaCandidate otherCandidate) {
+
+        return connectionService.isGtidSubset(
+                replica1Url,
+                otherCandidate.getExecutedGtidSet(),
+                candidate.getExecutedGtidSet()
+        );
+    }
+    private boolean hasValidGtid(ReplicaCandidate candidate) {
+        String gtid = candidate.getExecutedGtidSet();
+        return gtid != null && !gtid.isBlank();
+    }
+    public boolean isBasicCandidate(ReplicaCandidate candidate) {
+        return candidate.isConnected()
+                && candidate.isSqlRunning()
+                && hasValidGtid(candidate);
     }
 }

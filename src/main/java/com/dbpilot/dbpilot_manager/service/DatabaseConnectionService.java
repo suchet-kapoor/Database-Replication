@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 
 import java.sql.Connection;
 import java.sql.DriverManager;
+import java.sql.PreparedStatement;
 import java.sql.ResultSet;
 import java.util.HashMap;
 import java.util.Map;
@@ -57,16 +58,13 @@ public class DatabaseConnectionService {
     }
 
     public Map<String, Object> getReplicationStatus(String url) {
-
-        try (Connection connection =
-                     DriverManager.getConnection(url, username, password);
+        try (Connection connection = DriverManager.getConnection(url, username, password);
              var statement = connection.createStatement();
              var result = statement.executeQuery("SHOW REPLICA STATUS")) {
 
             if (!result.next()) {
                 return Map.of("isReplica", false);
             }
-
             Map<String, Object> status = new HashMap<>();
 
             status.put("isReplica", true);
@@ -81,31 +79,23 @@ public class DatabaseConnectionService {
     }
     //WE GET TO KNOW WHICH ONE IS PRIMARY dB CURRENTY FROM HERE.
     public boolean isWritable(String url) {
-
-        try (Connection connection =
-                     DriverManager.getConnection(url, username, password);
+        try (Connection connection = DriverManager.getConnection(url, username, password);
              var statement = connection.createStatement();
-             var result = statement.executeQuery(
-                     "SELECT @@global.read_only, @@global.super_read_only")) {
+             var result = statement.executeQuery("SELECT @@global.read_only, @@global.super_read_only")) {
 
             if (result.next()) {
                 return !result.getBoolean(1) && !result.getBoolean(2);
             }
-
             return false;
-
         } catch (Exception e) {
             return false;
         }
     }
 
     public Map<String, Object> getGtidInfo(String url) {
-
-        try (Connection connection =
-                     DriverManager.getConnection(url, username, password);
+        try (Connection connection = DriverManager.getConnection(url, username, password);
              var statement = connection.createStatement();
-             var result = statement.executeQuery(
-                     "SELECT @@GLOBAL.gtid_executed AS executed, " +
+             var result = statement.executeQuery("SELECT @@GLOBAL.gtid_executed AS executed, " +
                              "@@GLOBAL.gtid_purged AS purged")) {
 
             if (result.next()) {
@@ -114,42 +104,39 @@ public class DatabaseConnectionService {
                         "purgedGtidSet", result.getString("purged")
                 );
             }
-
             return Map.of("error", "GTID information unavailable");
-
         } catch (Exception e) {
             return Map.of("error", e.getMessage());
         }
     }
 
-
-    public ReplicaCandidate getReplicaCandidate(
-            String nodeName, String url) {
-
+    public ReplicaCandidate getReplicaCandidate(String nodeName, String url) {
         boolean connected = checkConnection(url);
+        Map<String, Object> replication = getReplicationStatus(url);
+        Map<String, Object> gtid = getGtidInfo(url);
+        boolean ioRunning = Boolean.TRUE.equals(replication.get("ioRunning"));
+        boolean sqlRunning = Boolean.TRUE.equals(replication.get("sqlRunning"));
+        String executedGtidSet = (String) gtid.get("executedGtidSet");
 
-        Map<String, Object> replication =
-                getReplicationStatus(url);
-
-        Map<String, Object> gtid =
-                getGtidInfo(url);
-
-        boolean ioRunning =
-                Boolean.TRUE.equals(replication.get("ioRunning"));
-
-        boolean sqlRunning =
-                Boolean.TRUE.equals(replication.get("sqlRunning"));
-
-        String executedGtidSet =
-                (String) gtid.get("executedGtidSet");
-
-        return new ReplicaCandidate(
-                nodeName,
-                connected,
-                ioRunning,
-                sqlRunning,
-                executedGtidSet
+        return new ReplicaCandidate(nodeName, connected, ioRunning, sqlRunning, executedGtidSet
         );
     }
 
+    public boolean isGtidSubset(String url, String firstGtid, String secondGtid) {
+
+        String sql = "SELECT GTID_SUBSET(?, ?)";
+        try (Connection connection = DriverManager.getConnection(url, username, password);
+             PreparedStatement statement = connection.prepareStatement(sql)) {
+            statement.setString(1, firstGtid);
+            statement.setString(2, secondGtid);
+            try (ResultSet resultSet = statement.executeQuery()) {
+                if (resultSet.next()) {
+                    return resultSet.getBoolean(1);
+                }
+            }
+        } catch (Exception e) {
+            throw new RuntimeException("GTID comparison failed", e);
+        }
+        return false;
+    }
 }

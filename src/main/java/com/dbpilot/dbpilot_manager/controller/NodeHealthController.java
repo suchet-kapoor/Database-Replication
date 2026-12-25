@@ -2,6 +2,7 @@ package com.dbpilot.dbpilot_manager.controller;
 
 
 import com.dbpilot.dbpilot_manager.model.NodeHealthStatus;
+import com.dbpilot.dbpilot_manager.model.ReplicaCandidate;
 import com.dbpilot.dbpilot_manager.service.DatabaseConnectionService;
 import com.dbpilot.dbpilot_manager.service.NodeMonitoringService;
 import org.springframework.beans.factory.annotation.Value;
@@ -27,9 +28,9 @@ public class NodeHealthController {
     @Value("${dbpilot.nodes.replica2.url}")
     private String replica2Url;
 
-    private ReplicaSelectionService replicaSelectionService;
+    private final ReplicaSelectionService replicaSelectionService;
 
-    public NodeHealthController(DatabaseConnectionService connectionService, NodeMonitoringService monitoringService) {
+    public NodeHealthController(DatabaseConnectionService connectionService, NodeMonitoringService monitoringService , ReplicaSelectionService replicaSelectionService) {
         this.connectionService = connectionService;
         this.monitoringService = monitoringService;
         this.replicaSelectionService = replicaSelectionService;
@@ -111,6 +112,11 @@ public class NodeHealthController {
                 "replica1", connectionService.getGtidInfo(replica1Url),
                 "replica2", connectionService.getGtidInfo(replica2Url)
         );
+    }
+
+    @GetMapping("/api/replicas")
+    public List<ReplicaCandidate> getReplicaCandidates() {
+        return replicaSelectionService.selectEligibleCandidates();
     }
 
 }
