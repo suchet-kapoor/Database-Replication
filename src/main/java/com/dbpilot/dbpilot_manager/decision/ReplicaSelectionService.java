@@ -75,4 +75,25 @@ public class ReplicaSelectionService {
                 && candidate.isSqlRunning()
                 && hasValidGtid(candidate);
     }
+
+    public boolean hasMoreTransactions(ReplicaCandidate candidate, ReplicaCandidate otherCandidate) {
+        boolean candidateContainsOther = hasCompleteGtidHistory(candidate, otherCandidate);
+        boolean otherContainsCandidate = hasCompleteGtidHistory(otherCandidate, candidate);
+        return candidateContainsOther && !otherContainsCandidate;
+    }
+
+    public ReplicaCandidate findMostCompleteCandidate(List<ReplicaCandidate> candidates) {
+        for (ReplicaCandidate candidate : candidates) { boolean containsAllOthers = true;
+            for (ReplicaCandidate other : candidates) {
+                if (candidate == other) {continue;
+                }
+                if (!hasCompleteGtidHistory(candidate, other)) { containsAllOthers = false;
+                    break;
+                }
+            }
+            if (containsAllOthers) {return candidate;
+            }
+        }
+        return null;
+    }
 }
